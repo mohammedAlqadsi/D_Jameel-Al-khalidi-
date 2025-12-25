@@ -1,0 +1,77 @@
+{
+  "username": "حسين",
+  "password": "1234",
+  "email": "Doc-jameel@clinic.com",
+  "phone": "777023999",
+  "doctors": [
+    {
+      "id": "doc_default",
+      "name": "د/ جميل الخالدي",
+      "specialty": "جراحة عامة",
+      "consultationPrice": 2004,
+      "isDefault": true
+    },
+    {
+      "id": "doc_1766095006188",
+      "name": "حسين",
+      "specialty": "باطنية",
+      "consultationPrice": 3000,
+      "isDefault": false
+    }
+  ],
+  "services": {
+    "consultation": {
+      "name": "معالجة",
+      "price": 100
+    },
+    "circumcision": {
+      "name": "ختانة",
+      "price": 1000
+    },
+    "ecg": {
+      "name": "تخطيط قلب",
+      "price": 8000
+    },
+    "oxygen": {
+      "name": "أكسجين",
+      "price": 5000
+    },
+    "minor_surgery": {
+      "name": "عمليات صغرى",
+      "price": 2000
+    },
+    "dressing": {
+      "name": "مجَارحة",
+      "price": 4000
+    },
+    "suture_removal": {
+      "name": "فك خيط",
+      "price": 7000
+    }
+  },
+  "labTests": [
+    {
+      "id": "lab_1",
+      "name": "فحص دم شامل",
+      "price": 1500
+    },
+    {
+      "id": "lab_2",
+      "name": "فحص سكر",
+      "price": 5000
+    },
+    {
+      "id": "lab_3",
+      "name": "فحص وظائف كلى",
+      "price": 1200
+    },
+    {
+      "id": "lab_4",
+      "name": "فحص وظائف كبد",
+      "price": 1300
+    }
+  ],
+  "patients": [],
+  "expenses": [],
+  "archive": []
+}

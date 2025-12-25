@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc">
+    <meta name="description" content="نظام إدارة العيادة الطبية - د/ جميل الخالدي - يعمل بدون انترنت">
+    <title>نظام إدارة المركز الطبي - د/ جميل الخالدي</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><text x='50%' y='50%' font-size='100' fill='%230066cc' text-anchor='middle' dominant-baseline='middle'>🏥</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23ffffff' width='192' height='192'/><text x='50%' y='50%' font-size='100' fill='%230066cc' text-anchor='middle' dominant-baseline='middle'>🏥</text></svg>">
+    <style>
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 400;
+            src: local('Cairo'), local('Cairo-Regular'), url('data:font/woff2;base64,d09GMgABAAAAACFIAAwAAAAAwTAAABCXAAEAAAAAAAAAAAAAAAAAAAAAAAAAGhgGYAB4BwgtRAhQBFB1EFBUwMogAIcYZnQAI8kISgZYDV4i3wARgAIcAHgMANogNAB0AwC+AH0AQBAA6r6dYREb8O') format('woff2');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 500;
+            src: local('Cairo Medium'), local('Cairo-Medium');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 600;
+            src: local('Cairo SemiBold'), local('Cairo-SemiBold');
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-weight: 700;
+            src: local('Cairo Bold'), local('Cairo-Bold');
+            font-display: swap;
+        }
+    </style>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./archive-styles.css">
+</head>
+
+<body onload="window.initializeSystem()">
+    <!-- تحميل ملفات قاعدة البيانات الأولى -->
+    <script src="./db-manager.js"></script>
+    <script src="./init-system.js"></script>
+    <script src="./script.js"></script>
+    <script>
+        // تسجيل Service Worker للعمل بدون انترنت
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then((registration) => {
+                        console.log('تم تسجيل Service Worker بنجاح:', registration);
+                    })
+                    .catch((error) => {
+                        console.log('خطأ في تسجيل Service Worker:', error);
+                    });
+            });
+        }
+    </script>
+    
+    <!-- صفحة تسجيل الدخول -->
+    <div id="loginPage" class="page active">
+        <div class="login-background">
+            <img src="./clinic.jpg" alt="عيادة د/ جميل الخالدي" class="login-bg-image">
+        </div>
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <img src="./cli.jpg" alt="شعار العيادة" class="login-logo-image">
+                    <h1>نظام إدارة المركز الطبي</h1>
+                    <h2>د/ جميل الخالدي</h2>
+                </div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">اسم المستخدم</label>
+                        <input type="text" id="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">كلمة المرور</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+                    <a href="#" class="forgot-password" onclick="showForgotPassword()">نسيت كلمة المرور؟</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم الرئيسية -->
+    <div id="dashboardPage" class="page">
+        <!-- شريط التنقل العلوي -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1> 🏥 مركز - د/ جميل الخالدي </h1>
+            </div>
+            <div class="navbar-user">
+                <span id="currentDateTime"></span>
+                <span id="currentUser"></span>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- القائمة الجانبية -->
+            <aside class="sidebar">
+                <div class="search-section">
+                    <input type="text" id="patientSearch" placeholder="البحث عن مريض بالاسم...">
+                    <button onclick="window.searchPatient()" class="btn btn-primary">بحث</button>
+                </div>
+
+                <ul class="menu">
+                    <li><a href="#" onclick="event.preventDefault(); window.showSection('addPatient')">➕ تسجيل مريض جديد</a></li>
+                   <li><a href="#" onclick="event.preventDefault(); window.showSection('patientsList')">👥 قائمة المرضى</a></li>
+                    <li><a href="#" onclick="event.preventDefault(); window.showSection('invoices')">🧾 الفواتير</a></li>
+                    <li><a href="#" onclick="event.preventDefault(); window.showSection('expenses')">💰 إدارة المصروفات</a></li>
+                    <li><a href="#" onclick="event.preventDefault(); window.showSection('reports')">📊 التقارير</a></li>
+                    <li><a href="#" onclick="event.preventDefault(); window.showSection('archive')">📦 حذف وأرشفة عمل اليوم</a></li>
+                    <li><a href="#" onclick="event.preventDefault(); window.showSection('settings')">⚙️ الإعدادات</a></li>
+                    <li class="menu-dropdown" style="display:none;">
+                        <a href="#" onclick="event.preventDefault(); toggleDropdown(this)">⚙️ الإعدادات</a>
+                        <ul class="submenu">
+                            <li><a href="#" onclick="event.preventDefault(); window.showSection('manageDoctors')">👨‍⚕️ إدارة الأقسام والأطباء</a></li>
+                            <li><a href="#" onclick="event.preventDefault(); window.showSection('reviewArchive')">📁 مراجعة الأرشيف</a></li>
+                            <li><a href="#" onclick="event.preventDefault(); window.showSection('servicePrices')">💵 تعديل أسعار الخدمات</a></li>
+                            <li><a href="#" onclick="event.preventDefault(); window.showSection('manageLabs')">🔬 إدارة المختبرات</a></li>
+                            <li><a href="#" onclick="event.preventDefault(); window.showSection('changePassword')">🔑 تغيير كلمة المرور</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#" onclick="event.preventDefault(); window.logout()" class="logout-btn">🚪 تسجيل الخروج</a></li>
+                </ul>
+            </aside>
+
+            <!-- المحتوى الرئيسي -->
+            <main class="main-content">
+                <!-- قسم تسجيل مريض جديد -->
+                <section id="addPatient" class="content-section">
+                    <h2>تسجيل مريض جديد</h2>
+                    <form id="addPatientForm" class="form-card" onsubmit="window.addPatient(); return false;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="patientName">اسم المريض</label>
+                                <input type="text" id="patientName" name="patientName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientAge">العمر</label>
+                                <input type="number" id="patientAge" name="patientAge" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="patientPhone">رقم الجوال</label>
+                                <input type="tel" id="patientPhone" name="patientPhone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientDoctor">القسم / الدكتور</label>
+                                <select id="patientDoctor" name="patientDoctor" required>
+                                    <option value="">اختر الدكتور</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="patientNotes">ملاحظات</label>
+                            <textarea id="patientNotes" name="patientNotes" rows="3" style="resize: vertical;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">إضافة المريض</button>
+                    </form>
+                </section>
+
+                <!-- قسم قائمة المرضى -->
+                <section id="searchResults" class="content-section" style="display:none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="margin: 0;">📋 نتائج البحث</h2>
+                        <button onclick="window.closeSearchResults()" class="btn btn-danger" style="background-color: #dc3545;">❌ رجوع</button>
+                    </div>
+                    <div id="searchResultsContainer"></div>
+                </section>
+
+                <section id="patientsList" class="content-section" style="display:none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="margin: 0;">قائمة المرضى</h2>
+                        <button onclick="window.closePatientsList()" class="btn btn-danger" style="background-color: #dc3545;">❌ إغلاق</button>
+                    </div>
+                    <div class="filter-section">
+                        <label for="filterDoctor">تصفية حسب الدكتور:</label>
+                        <select id="filterDoctor" onchange="filterPatients()">
+                            <option value="">جميع الأطباء</option>
+                        </select>
+                    </div>
+                    <div id="patientsListContainer"></div>
+                </section>
+
+                <!-- قسم الفواتير -->
+                <section id="invoices" class="content-section" style="display:none;">
+                    <div class="content-header">
+                        <h1>الفواتير</h1>
+                        <p>إدارة فواتير المرضى والخدمات المقدمة</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="form-group">
+                            <label>اختر الدكتور</label>
+                            <select id="invoiceDoctor" onchange="loadInvoicesSync()">
+                                <option value="">جميع الأطباء</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="invoicesContainer"></div>
+                </section>
+
+                <!-- قسم إدارة المصروفات -->
+                <section id="expenses" class="content-section" style="display:none;">
+                    <h2>إدارة المصروفات</h2>
+                    <div class="filter-section">
+                        <label for="expenseDoctor">اختر الدكتور:</label>
+                        <select id="expenseDoctor" onchange="loadExpenses()">
+                            <option value="">اختر الدكتور</option>
+                        </select>
+                        <button onclick="showAddExpenseModal()" class="btn btn-primary">إضافة مصروف جديد</button>
+                    </div>
+                    
+                    <div id="expensesContainer"></div>
+                </section>
+
+                <div id="editExpenseModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('editExpenseModal')">&times;</span>
+        <h3>تعديل بيانات المصروف</h3>
+        <input type="hidden" id="editId"> <div class="form-group">
+            <label>الاسم:</label>
+            <input type="text" id="editName" class="form-control">
+        </div>
+        <div class="form-group">
+            <label>المبلغ:</label>
+            <input type="number" id="editAmount" class="form-control">
+        </div>
+        <div class="form-group">
+            <label>ملاحظات:</label>
+            <textarea id="editNotes" class="form-control"></textarea>
+        </div>
+        <button onclick="updateExpenseData()" class="btn-submit-expense">تحديث البيانات</button>
+    </div>
+</div>
+                <!-- قسم التقارير -->
+                <section id="reports" class="content-section" style="display:none;">
+                    <div class="content-header">
+                        <h1>التقارير</h1>
+                        <p>عرض التقارير والإحصائيات الشاملة</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="tabs">
+                            <button class="tab-btn active" onclick="showReportTab('daily', this, event)">📅 تقارير يومية</button>
+                            <button class="tab-btn" onclick="showReportTab('monthly', this, event)">📈 تقارير شهرية</button>
+                            <button class="tab-btn" onclick="showReportTab('yearly', this, event)">📊 تقارير سنوية</button>
+                            <button class="tab-btn" onclick="showReportTab('lab', this, event)">🔬 تقرير المختبر</button>
+                        </div>
+                    </div>
+                    
+                    <div id="dailyReport" class="report-tab active">
+                        <div class="card">
+                            <div class="form-group">
+                                <label>اختر الدكتور</label>
+                                <select id="dailyReportDoctor" onchange="generateDailyReport()">
+                                    <option value="">جميع الأطباء</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="dailyReportContainer"></div>
+                    </div>
+                    
+                    <div id="monthlyReport" class="report-tab" style="display:none;">
+                        <div class="card">
+                            <div class="form-group">
+                                <label>اختر الدكتور</label>
+                                <select id="monthlyReportDoctor" onchange="generateMonthlyReport()">
+                                    <option value="">جميع الأطباء</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>اختر الشهر</label>
+                                <input type="month" id="monthlyReportMonth" onchange="generateMonthlyReport()">
+                            </div>
+                        </div>
+                        <div id="monthlyReportContainer"></div>
+                    </div>
+                    
+                    <div id="yearlyReport" class="report-tab" style="display:none;">
+                        <div class="card">
+                            <div class="form-group">
+                                <label>اختر الدكتور</label>
+                                <select id="yearlyReportDoctor" onchange="generateYearlyReport()">
+                                    <option value="">جميع الأطباء</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>اختر السنة</label>
+                                <input type="number" id="yearlyReportYear" min="2020" max="2100" onchange="generateYearlyReport()">
+                            </div>
+                        </div>
+                        <div id="yearlyReportContainer"></div>
+                    </div>
+                    
+                    <div id="labReport" class="report-tab" style="display:none;">
+                        <div class="card">
+                            <div class="form-group">
+                                <label>اختر الفترة</label>
+                                <select id="labReportPeriod" onchange="generateLabReport()">
+                                    <option value="all" selected>الكل</option>
+                                    <option value="today">اليوم</option>
+                                    <option value="month">الشهر الحالي</option>
+                                    <option value="year">السنة الحالية</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="printLabReport()" style="margin-top: 10px;">
+                                🖨️ طباعة التقرير
+                            </button>
+                        </div>
+                        <div id="labReportContainer" style="min-height: 300px; padding: 20px; display: block !important; visibility: visible !important; opacity: 1 !important;"></div>
+                    </div>
+                </section>
+
+                <!-- قسم حذف وأرشفة عمل اليوم -->
+                <section id="archive" class="content-section" style="display:none;">
+                    <div class="content-header">
+                        <h1>🗂️ حذف وأرشفة عمل اليوم</h1>
+                        <p>نقل بيانات اليوم إلى الأرشيف والبدء بيوم جديد</p>
+                    </div>
+                    
+                    <!-- تنبيه مهم -->
+                    <div class="alert alert-warning" style="margin-bottom: 25px;">
+                        <div style="display: flex; gap: 15px; align-items: flex-start;">
+                            <span style="font-size: 24px; flex-shrink: 0;">⚠️</span>
+                            <div>
+                                <h3 style="margin: 0 0 10px 0;">تنبيه مهم</h3>
+                                <p style="margin: 0 0 8px 0;"><strong>عند الضغط على زر الأرشفة، سيتم:</strong></p>
+                                <ul style="margin: 8px 0; padding-right: 20px;">
+                                    <li>✓ نقل جميع المرضى المسجلين اليوم إلى الأرشيف</li>
+                                    <li>✓ نقل جميع المصروفات والنفقات إلى الأرشيف</li>
+                                    <li>✓ حفظ جميع التقارير والإحصائيات</li>
+                                    <li>✓ حذف البيانات من القوائم الحالية</li>
+                                    <li>✓ يمكن مراجعة البيانات المؤرشفة من قائمة الأرشيف</li>
+                                </ul>
+                                <p style="margin: 8px 0 0 0; color: #d32f2f;"><strong>تنبيه:</strong> لن تتمكن من التراجع عن هذا الإجراء!</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- معلومات اليوم -->
+                    <div class="card" style="margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 style="margin: 0;">📊 ملخص عمل اليوم</h3>
+                            <span class="badge badge-info" id="todayDateBadge"></span>
+                        </div>
+                        <div id="todayInfo" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <!-- سيتم ملؤه بواسطة JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- أزرار الإجراءات -->
+                    <div class="card" style="padding: 25px;">
+                        <div style="text-align: center;">
+                            <button class="btn btn-danger" onclick="archiveToday()" style="padding: 12px 40px; font-size: 16px;">
+                                🗂️ أرشفة عمل اليوم
+                            </button>
+                            <p style="margin: 15px 0 0 0; color: #666; font-size: 14px;">
+                                سيتم حفظ كل البيانات في الأرشيف قبل الحذف
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم الإعدادات الرئيسي -->
+                <section id="settings" class="content-section" style="display:none;">
+                    <div class="content-header">
+                        <h1>⚙️ الإعدادات</h1>
+                        <p>إدارة جميع إعدادات النظام</p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; width: 100%;">
+                        <!-- بطاقة إدارة الأطباء -->
+                        <div class="card" style="padding: 25px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0;" onclick="window.showSection('manageDoctors')" onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)'">
+                            <div style="font-size: 40px; margin-bottom: 15px;">👨‍⚕️</div>
+                            <h3 style="margin: 0 0 10px 0; color: #2c3e50;">إدارة الأقسام والأطباء</h3>
+                            <p style="margin: 0; color: #999; font-size: 14px;">إضافة وتعديل بيانات الأطباء</p>
+                        </div>
+                        
+                        <!-- بطاقة مراجعة الأرشيف -->
+                        <div class="card" style="padding: 25px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0;" onclick="window.showSection('reviewArchive')" onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)'">
+                            <div style="font-size: 40px; margin-bottom: 15px;">📁</div>
+                            <h3 style="margin: 0 0 10px 0; color: #2c3e50;">مراجعة الأرشيف</h3>
+                            <p style="margin: 0; color: #999; font-size: 14px;">عرض البيانات المؤرشفة</p>
+                        </div>
+                        
+                        <!-- بطاقة تعديل الأسعار -->
+                        <div class="card" style="padding: 25px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0;" onclick="window.showSection('servicePrices')" onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)'">
+                            <div style="font-size: 40px; margin-bottom: 15px;">💵</div>
+                            <h3 style="margin: 0 0 10px 0; color: #2c3e50;">تعديل أسعار الخدمات</h3>
+                            <p style="margin: 0; color: #999; font-size: 14px;">تحديث أسعار الخدمات</p>
+                        </div>
+                        
+                        <!-- بطاقة إدارة المختبرات -->
+                        <div class="card" style="padding: 25px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0;" onclick="window.showSection('manageLabs')" onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)'">
+                            <div style="font-size: 40px; margin-bottom: 15px;">🔬</div>
+                            <h3 style="margin: 0 0 10px 0; color: #2c3e50;">إدارة المختبرات</h3>
+                            <p style="margin: 0; color: #999; font-size: 14px;">إضافة وتعديل الفحوصات</p>
+                        </div>
+                        
+                        <!-- بطاقة تغيير كلمة المرور -->
+                        <div class="card" style="padding: 25px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0;" onclick="window.showSection('changePassword')" onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)'">
+                            <div style="font-size: 40px; margin-bottom: 15px;">🔐</div>
+                            <h3 style="margin: 0 0 10px 0; color: #2c3e50;">تغيير كلمة المرور</h3>
+                            <p style="margin: 0; color: #999; font-size: 14px;">تحديث كلمة المرور</p>
+                        </div>
+                        
+                        <!-- بطاقة إعادة تهيئة النظام -->
+                        <div class="card" style="padding: 25px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 1px solid #e0e0e0; background-color: #fff5f5;" onclick="if(confirm('⚠️ هل أنت متأكد؟ سيتم حذف جميع البيانات المخزنة!')) { window.resetSystem(); }" onmouseover="this.style.boxShadow='0 8px 16px rgba(0,0,0,0.1)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.05)'">
+                            <div style="font-size: 40px; margin-bottom: 15px;">🔄</div>
+                            <h3 style="margin: 0 0 10px 0; color: #c53030;">إعادة تهيئة النظام</h3>
+                            <p style="margin: 0; color: #c53030; font-size: 14px;">حذف جميع البيانات والبدء من جديد</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم إدارة الأقسام والأطباء -->
+                <section id="manageDoctors" class="content-section" style="display:none;">
+                    <div id="doctorsListContainer"></div>
+                </section>
+
+                <!-- قسم مراجعة الأرشيف -->
+                <section id="reviewArchive" class="content-section" style="display:none;">
+                    <div id="reviewArchiveContainer"></div>
+                </section>
+
+                <!-- قسم تعديل أسعار الخدمات -->
+                <section id="servicePrices" class="content-section" style="display:none;">
+                    <div id="servicePricesContainer"></div>
+                </section>
+
+                <!-- قسم إدارة المختبرات -->
+                <section id="manageLabs" class="content-section" style="display:none;">
+                    <div id="labsListContainer"></div>
+                </section>
+
+                <!-- قسم تغيير كلمة المرور -->
+                <section id="changePassword" class="content-section" style="display:none;">
+                    <div id="changePasswordContainer"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لنتائج البحث عن المريض -->
+    <div id="patientSearchModal" class="modal">
+        <div class="modal-content modal-large">
+            <button class="close-btn" onclick="closeModal('patientSearchModal')">×</button>
+            <h2>بيانات المريض</h2>
+            <div id="patientSearchResult"></div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لإضافة خدمة (استخدام serviceModal) -->
+    <!-- تم حذف addServiceModal و labTestsModal و otherServiceModal وتوحيدها في serviceModal -->
+
+    <!-- نافذة منبثقة للفاتورة -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content modal-large">
+            <button class="close-btn" onclick="closeModal('invoiceModal')">×</button>
+            <h2>فاتورة المريض</h2>
+            <div id="invoiceContent"></div>
+            <div class="invoice-actions">
+                <div class="form-group">
+                    <label for="invoiceDiscount">الخصم (ريال)</label>
+                    <input type="number" id="invoiceDiscount" min="0" value="0" onchange="updateInvoiceTotal()">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="freeConsultation" onchange="updateInvoiceTotal()">
+                        معاينة مجانية
+                    </label>
+                </div>
+                <button onclick="printInvoice()" class="btn btn-secondary">طباعة الفاتورة</button>
+                <button onclick="payInvoice()" class="btn btn-primary">سداد الفاتورة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لإضافة مصروف -->
+    <div id="addExpenseModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addExpenseModal')">×</button>
+            <h2>إضافة مصروف جديد</h2>
+            <form id="addExpenseForm">
+                <div class="form-group">
+                    <label for="expenseName">الاسم (من أخذ المبلغ)</label>
+                    <input type="text" id="expenseName" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseAmount">المبلغ</label>
+                    <input type="number" id="expenseAmount" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseNotes">ملاحظات</label>
+                    <textarea id="expenseNotes" rows="3"></textarea>
+                </div>
+                <button onclick="saveNewExpense()" class="btn-submit">إضافة المصروف</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لتعديل مصروف -->
+    <div id="editExpenseModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('editExpenseModal')">×</button>
+            <h2>تعديل المصروف</h2>
+            <form id="editExpenseForm">
+                <input type="hidden" id="editExpenseId">
+                <div class="form-group">
+                    <label for="editExpenseName">الاسم (من أخذ المبلغ)</label>
+                    <input type="text" id="editExpenseName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editExpenseAmount">المبلغ</label>
+                    <input type="number" id="editExpenseAmount" required>
+                </div>
+                <div class="form-group">
+                    <label for="editExpenseNotes">ملاحظات</label>
+                    <textarea id="editExpenseNotes" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لإضافة دكتور -->
+    <div id="addDoctorModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addDoctorModal')">×</button>
+            <h2>إضافة دكتور جديد</h2>
+            <form id="addDoctorForm">
+                <div class="form-group">
+                    <label for="doctorName">اسم الدكتور</label>
+                    <input type="text" id="doctorName" required>
+                </div>
+                <div class="form-group">
+                    <label for="doctorSpecialty">التخصص</label>
+                    <input type="text" id="doctorSpecialty" required>
+                </div>
+                <div class="form-group">
+                    <label for="doctorConsultationPrice">سعر المعاينة</label>
+                    <input type="number" id="doctorConsultationPrice" required>
+                </div>
+                <button type="submit" class="btn btn-primary">إضافة الدكتور</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لتعديل دكتور -->
+    <div id="editDoctorModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('editDoctorModal')">×</button>
+            <h2>تعديل بيانات الدكتور</h2>
+            <form id="editDoctorForm">
+                <input type="hidden" id="editDoctorId">
+                <div class="form-group">
+                    <label for="editDoctorName">اسم الدكتور</label>
+                    <input type="text" id="editDoctorName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDoctorSpecialty">التخصص</label>
+                    <input type="text" id="editDoctorSpecialty" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDoctorConsultationPrice">سعر المعاينة</label>
+                    <input type="number" id="editDoctorConsultationPrice" required>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لإضافة فحص مختبري -->
+    <div id="addLabTestModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="document.getElementById('addLabTestModal').classList.remove('active')">×</button>
+            <h2>إضافة فحص مختبري جديد</h2>
+            <form id="addLabTestFormModal">
+                <div class="form-group">
+                    <label for="labTestName">اسم الفحص</label>
+                    <input type="text" id="labTestName" required>
+                </div>
+                <div class="form-group">
+                    <label for="labTestPrice">السعر</label>
+                    <input type="number" id="labTestPrice" required>
+                </div>
+                <button type="submit" class="btn btn-primary">إضافة الفحص</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لتعديل فحص مختبري -->
+    <div id="editLabTestModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="document.getElementById('editLabTestModal').classList.remove('active')">×</button>
+            <h2>تعديل الفحص المختبري</h2>
+            <form id="editLabTestForm">
+                <input type="hidden" id="editLabTestId">
+                <div class="form-group">
+                    <label for="editLabTestName">اسم الفحص</label>
+                    <input type="text" id="editLabTestName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editLabTestPrice">السعر</label>
+                    <input type="number" id="editLabTestPrice" required>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لاستعادة كلمة المرور -->
+    <!-- Modal إضافة الخدمة -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <button class="close-btn" onclick="closeModal('serviceModal')">×</button>
+            <div id="serviceModalContent"></div>
+        </div>
+    </div>
+
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('forgotPasswordModal')">×</button>
+            <h2>استعادة كلمة المرور</h2>
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <label for="recoveryEmail">البريد الإلكتروني</label>
+                    <input type="email" id="recoveryEmail" required>
+                </div>
+                <button type="submit" class="btn btn-primary">إرسال رابط الاستعادة</button>
+                <p class="form-hint">سيتم إرسال رابط لإعادة تعيين كلمة المرور إلى بريدك الإلكتروني</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- منطقة الطباعة -->
+    <div id="printArea" style="display:none;"></div>
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "clinic-management-app",
+  "version": "1.0.0",
+  "description": "نظام إدارة العيادة الطبية - د/ جميل الخالدي - تطبيق ويب يعمل بدون انترنت",
+  "main": "index.html",
+  "author": "Dr. Jameel Al-Khalidi",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "build": "echo 'تم بناء المشروع بنجاح'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/clinic-management-app.git"
+  },
+  "keywords": [
+    "clinic",
+    "medical",
+    "management",
+    "system",
+    "pwa",
+    "offline"
+  ],
+  "license": "MIT"
+}

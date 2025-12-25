@@ -1,0 +1,144 @@
+{
+  "username": "حسين",
+  "password": "1234",
+  "email": "Doc-jameel@clinic.com",
+  "phone": "777023999",
+  "doctors": [
+    {
+      "id": "doc_default",
+      "name": "د/ جميل الخالدي",
+      "specialty": "جراحة عامة",
+      "consultationPrice": 2004,
+      "isDefault": true
+    },
+    {
+      "id": "doc_1766095006188",
+      "name": "حسين",
+      "specialty": "باطنية",
+      "consultationPrice": 3000,
+      "isDefault": false
+    }
+  ],
+  "services": {
+    "examination": {
+      "name": "معاينة",
+      "price": null
+    },
+    "circumcision": {
+      "name": "ختانة",
+      "price": 1000
+    },
+    "ecg": {
+      "name": "تخطيط قلب",
+      "price": 8000
+    },
+    "oxygen": {
+      "name": "أكسجين",
+      "price": 5000
+    },
+    "minor_surgery": {
+      "name": "عمليات صغرى",
+      "price": 2000
+    },
+    "dressing": {
+      "name": "مجَارحة",
+      "price": 4000
+    },
+    "suture_removal": {
+      "name": "فك خيط",
+      "price": 7000
+    }
+  },
+  "labTests": [
+    {
+      "id": "lab_1",
+      "name": "فحص دم شامل",
+      "price": 1500
+    },
+    {
+      "id": "lab_2",
+      "name": "فحص سكر",
+      "price": 5000
+    },
+    {
+      "id": "lab_3",
+      "name": "فحص وظائف كلى",
+      "price": 1200
+    },
+    {
+      "id": "lab_4",
+      "name": "فحص وظائف كبد",
+      "price": 1300
+    }
+  ],
+  "patients": [
+    {
+      "id": "patient_test_1",
+      "name": "أحمد محمد",
+      "age": "35",
+      "phone": "0501234567",
+      "doctorId": "doc_default",
+      "notes": "مريض قديم",
+      "services": [
+        {
+          "id": "service_1",
+          "name": "معاينة",
+          "price": 2004,
+          "finalPrice": 2004,
+          "type": "regular"
+        },
+        {
+          "id": "service_2",
+          "name": "فحص دم شامل",
+          "price": 1500,
+          "finalPrice": 1500,
+          "type": "lab",
+          "isLab": true
+        }
+      ],
+      "isArchived": false,
+      "createdAt": "2025-12-24T10:00:00.000Z"
+    },
+    {
+      "id": "patient_test_2",
+      "name": "فاطمة علي",
+      "age": "28",
+      "phone": "0502345678",
+      "doctorId": "doc_default",
+      "notes": "",
+      "services": [
+        {
+          "id": "service_3",
+          "name": "معاينة",
+          "price": 2004,
+          "finalPrice": 2004,
+          "type": "regular"
+        }
+      ],
+      "isArchived": false,
+      "createdAt": "2025-12-24T11:00:00.000Z"
+    },
+    {
+      "id": "patient_test_3",
+      "name": "محمود سالم",
+      "age": "42",
+      "phone": "0503456789",
+      "doctorId": "doc_1766095006188",
+      "notes": "مريض جديد",
+      "services": [
+        {
+          "id": "service_4",
+          "name": "فحص سكر",
+          "price": 5000,
+          "finalPrice": 5000,
+          "type": "lab",
+          "isLab": true
+        }
+      ],
+      "isArchived": false,
+      "createdAt": "2025-12-24T12:00:00.000Z"
+    }
+  ],
+  "expenses": [],
+  "archive": []
+}
